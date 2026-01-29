@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心の安らぎ - 宇宙の中へ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400&display=swap');
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0a0a15;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        body {
+            background: #0a0a15;
+            background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #0a0a15 50%, #050508 100%);
+            color: #ffffff;
+        }
+
+        #app {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            opacity: 0.8;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+        }
+
+        #content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #setup {
+            text-align: center;
+            width: 85%;
+            max-width: 400px;
+            transition: opacity 1s;
+        }
+
+        #setup h1 {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.7;
+            font-weight: 300;
+        }
+
+        #setup input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+            color: #ffffff;
+            padding: 15px 10px;
+            width: 100%;
+            text-align: center;
+            outline: none;
+            font-size: 1.1rem;
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+
+        #setup input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        #setup input:focus {
+            border-bottom-color: #ffffff;
+        }
+
+        #setup p {
+            margin-top: 3rem;
+            font-size: 0.9rem;
+            opacity: 0.4;
+        }
+
+        #bubble {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 280px;
+            height: 280px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 45px;
+            box-shadow: 0 0 60px rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: all 8s ease-in-out;
+        }
+
+        #bubble-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            opacity: 0.9;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            max-width: 100%;
+            max-height: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #messages {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            max-width: 500px;
+            text-align: center;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .message {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            font-size: 1.3rem;
+            line-height: 1.6;
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+
+        /* 円が星になって上昇する演出 */
+        #bubble.become-star {
+            animation: becomeStarAndRise 25s linear forwards;
+        }
+
+        @keyframes becomeStarAndRise {
+            0% {
+                transform: translate(-50%, -50%) scale(0.05);
+                opacity: 0.3;
+                background: rgba(255, 255, 255, 0.2);
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            }
+            5% {
+                transform: translate(-50%, -50%) scale(0.015);
+                opacity: 0.8;
+                background: rgba(255, 255, 255, 0.8);
+                box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+            }
+            100% {
+                transform: translate(-50%, -350%) scale(0.01);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 640px) {
+            #bubble {
+                width: 240px;
+                height: 240px;
+                padding: 35px;
+            }
+            #bubble-text {
+                font-size: 0.85rem;
+                line-height: 1.4;
+            }
+            #setup h1 {
+                font-size: 1.1rem;
+            }
+            #setup input {
+                font-size: 1rem;
+            }
+            .message {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #bubble {
+                width: 200px;
+                height: 200px;
+                padding: 30px;
+            }
+            #bubble-text {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div id="stars"></div>
+        <div id="content">
+            <div id="setup">
+                <h1>今、心にある「嫌なこと」は何ですか？</h1>
+                <input type="text" id="input" placeholder="ここに入力..." autocomplete="off" autofocus>
+                <p>入力して Enter を押してください</p>
+            </div>
+            <div id="bubble">
+                <div id="bubble-text"></div>
+            </div>
+        </div>
+        <div id="messages">
+            <div class="message" id="msg1">深呼吸してください</div>
+            <div class="message" id="msg2">この悩みは、この円の中にあります</div>
+            <div class="message" id="msg3">宇宙は、こんなにも広大です</div>
+            <div class="message" id="msg4">悩みは、少しずつ遠ざかっていきます</div>
+            <div class="message" id="msg5">すべては、大きな流れの一部です</div>
+            <div class="message" id="msg6">心穏やかに。</div>
+            <div class="message" id="msg7">もう一度、深呼吸してください</div>
+        </div>
+    </div>
+
+    <script>
+        // 星を生成
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 150; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 3 + 1.5;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                
+                container.appendChild(star);
+                
+                // アニメーション
+                animateStar(star);
+            }
+        }
+
+        function animateStar(star) {
+            const duration = Math.random() * 20000 + 15000;
+            const startY = parseFloat(star.style.top);
+            
+            function move() {
+                let currentY = parseFloat(star.style.top);
+                currentY -= 0.05;
+                
+                if (currentY < -5) {
+                    currentY = 105;
+                }
+                
+                star.style.top = currentY + '%';
+                requestAnimationFrame(move);
+            }
+            
+            setTimeout(move, Math.random() * 5000);
+        }
+
+        createStars();
+
+        // 入力処理
+        const input = document.getElementById('input');
+        const setup = document.getElementById('setup');
+        const bubble = document.getElementById('bubble');
+        const bubbleText = document.getElementById('bubble-text');
+
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim() !== '') {
+                startMeditation(this.value);
+            }
+        });
+
+        async function startMeditation(worry) {
+            setup.style.opacity = '0';
+            await wait(1000);
+            setup.style.display = 'none';
+            
+            bubble.style.display = 'flex';
+            bubbleText.textContent = worry;
+            await wait(100);
+            bubble.style.opacity = '1';
+
+            const timeline = [
+                { msg: 'msg1', delay: 2000, duration: 4000, scale: 0.85 },
+                { msg: 'msg2', delay: 1500, duration: 4000, scale: 0.85 },
+                { msg: 'msg3', delay: 1500, duration: 5000, scale: 0.5, opacity: 0.8 },
+                { msg: 'msg4', delay: 1500, duration: 5000, scale: 0.3, opacity: 0.6 },
+                { msg: 'msg5', delay: 1500, duration: 5000, scale: 0.15, opacity: 0.4 },
+                { msg: 'msg6', delay: 1500, duration: 6000, scale: 0.05, opacity: 0.3 }
+            ];
+
+            await wait(3000);
+            bubble.style.transform = 'translate(-50%, -50%) scale(0.85)';
+
+            for (let i = 0; i < timeline.length; i++) {
+                const step = timeline[i];
+                await wait(step.delay);
+                
+                if (step.scale !== undefined) {
+                    bubble.style.transform = `translate(-50%, -50%) scale(${step.scale})`;
+                }
+                if (step.opacity !== undefined) {
+                    bubble.style.opacity = step.opacity;
+                }
+                
+                const msg = document.getElementById(step.msg);
+                msg.classList.add('show');
+                await wait(step.duration);
+                msg.classList.remove('show');
+            }
+
+            // 円が星になって上昇
+            await wait(800);
+            bubbleText.style.display = 'none'; // 文字を消す
+            bubble.style.transition = 'none'; // 既存のトランジションを無効化
+            bubble.classList.add('become-star');
+
+            // 星が完全に消えた後、最後の深呼吸メッセージ
+            await wait(25000);
+            const finalMsg = document.getElementById('msg7');
+            finalMsg.classList.add('show');
+            await wait(5000);
+            finalMsg.classList.remove('show');
+
+            await wait(2000);
+            location.reload();
+        }
+
+        function wait(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
